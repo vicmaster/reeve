@@ -2,8 +2,9 @@
 
 module Reeve
   module Audit
-    # The anchor reeve ships (specs/004 FR-006a, research R6): a file it only ever appends to,
+    # The anchor reeve ships (specs/004 FR-006a): a file it only ever appends to,
     # one checkpoint per line.
+    # @ref specs/004-ledger-anchoring/research.md#r6--the-anchor-protocol [constrained-by]
     #
     #   config.ledger_anchor = Reeve::Audit::FileAnchor.new("/mnt/ledger-anchor/production.checkpoints")
     #

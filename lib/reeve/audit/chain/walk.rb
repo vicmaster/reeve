@@ -3,8 +3,9 @@
 module Reeve
   module Audit
     class Chain
-      # The verifier's row-by-row pass (research R6): every chained row up to a sequence, in
+      # The verifier's row-by-row pass: every chained row up to a sequence, in
       # order, a batch at a time.
+      # @ref specs/002-tamper-evident-ledger/research.md#r6-verification-algorithm [constrained-by]
       #
       # Each row's digest is recomputed against its predecessor's *recorded* digest, not a
       # recomputed one, so one edited row is one break rather than a cascade to the end of

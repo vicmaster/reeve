@@ -72,9 +72,10 @@ module Reeve
       # not loaded. The kit's only way to the chain: it names Reeve::Audit::Chain here, at
       # call time, so `require "reeve/testing"` still loads with no ActiveRecord at all.
       #
-      # Against `checkpoints` only, never the configured anchor's (specs/004 research R8): a
+      # Against `checkpoints` only, never the configured anchor's (specs/004): a
       # test database is emptied between runs, and every checkpoint an earlier run left names
       # a chain that is gone.
+      # @ref specs/004-ledger-anchoring/research.md#r8--ledgerchain-and-test-databases [constrained-by]
       def verify_chain(checkpoints: [])
         return nil unless chain?
 

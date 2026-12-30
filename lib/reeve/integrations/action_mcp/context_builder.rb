@@ -10,7 +10,9 @@ module Reeve
       # The session and the execution context go to the resolver as request data, which is
       # never recorded. Only the client's own name and version are recorded, for
       # attribution. Not the session id: on some transports it is enough to resume a
-      # session, and the ledger is append-only (research R6, R7).
+      # session, and the ledger is append-only.
+      # @ref specs/006-framework-adapters/research.md#r6--request-data-for-the-resolver-core-change [constrained-by]
+      # @ref specs/006-framework-adapters/research.md#r7--attribution-and-metadata [constrained-by]
       module ContextBuilder
         module_function
 

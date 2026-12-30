@@ -20,12 +20,13 @@ module Reeve
       # * **nothing to write or read** (no compliance tools, ledger not loaded) — skipped,
       #   saying the chain was not verified. Never passed.
       #
-      # With `anchored: true` (specs/004 research R8) it also makes a checkpoint after writing,
+      # With `anchored: true` (specs/004) it also makes a checkpoint after writing,
       # publishes it through config.ledger_anchor, reads the anchor back, and verifies against
       # that checkpoint alone. It passes only when the chain is intact and anchored at it: what
       # a host's CI can prove is that its anchor is configured and round-trips. Whether
       # production's checkpoints match production is the scheduled verify_ledger's job. Without
       # it, the anchor is never read.
+      # @ref specs/004-ledger-anchoring/research.md#r8--ledgerchain-and-test-databases [constrained-by]
       #
       #   Reeve::Checks::LedgerChain.new.call
       #   Reeve::Checks::LedgerChain.new(anchored: true).call

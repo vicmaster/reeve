@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module Reeve
-  # What makes a ledger key acceptable, and the name a key goes by (specs/002, research R7).
+  # What makes a ledger key acceptable, and the name a key goes by (specs/002).
+  # @ref specs/002-tamper-evident-ledger/research.md#r7-keys-and-key-identifiers [constrained-by]
   #
   # Core rather than under reeve/audit, because configuration validates keys at assignment
   # and configuration loads without ActiveRecord. Validation needs nothing beyond Ruby;

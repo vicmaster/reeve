@@ -238,7 +238,8 @@ module Reeve
       end
 
       # Anything that is not a record: a count, a sum, a string, a hash. Safe only if the
-      # tool asked for a scoped relation rather than reaching for the model directly (R4).
+      # tool asked for a scoped relation rather than reaching for the model directly.
+      # @ref specs/001-guardrails-core/research.md#r4-scoping-results-that-are-not-relations [constrained-by]
       def scope_derived(result, state)
         unless state&.scoped_used?
           return ScopeResult.deny(

@@ -8,7 +8,10 @@ module Reeve
       #
       # The SDK calls a tool's class method, `tool.call(**arguments, server_context:)`, so
       # this is prepended to each tool's singleton class. That includes tools registered
-      # as blocks: the SDK builds a class for each one (research R1 to R3).
+      # as blocks: the SDK builds a class for each one.
+      # @ref specs/006-framework-adapters/research.md#r1--where-the-official-sdk-calls-a-tool [constrained-by]
+      # @ref specs/006-framework-adapters/research.md#r2--installing-on-tools-defined-before-and-after-the-require [constrained-by]
+      # @ref specs/006-framework-adapters/research.md#r3--block-registered-sdk-tools-are-not-a-bypass [constrained-by]
       module ToolExtension
         def call(*args, **kwargs, &block)
           forwarded = reeve_forwardable(kwargs)

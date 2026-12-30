@@ -3,7 +3,8 @@
 module Reeve
   module Audit
     class Chain
-      # The keys one chained write or one verification may use (specs/002 FR-011, R7).
+      # The keys one chained write or one verification may use (specs/002 FR-011).
+      # @ref specs/002-tamper-evident-ledger/research.md#r7-keys-and-key-identifiers [constrained-by]
       #
       # One key signs; any number verify. Rows name their key by fingerprint, so lookup is
       # by fingerprint too, and a key the ring does not hold is simply absent — the verifier

@@ -12,8 +12,9 @@ module Reeve
     #
     # Every row goes through Chain#append! (specs/002), which links it to the row before it
     # and runs the insert in `requires_new: true` — what makes the trace survive a tool body
-    # that opens a transaction and rolls it back (R5), the case this was built for and the
+    # that opens a transaction and rolls it back, the case this was built for and the
     # one it does solve.
+    # @ref specs/001-guardrails-core/research.md#r5-ledger-storage-and-immutability [constrained-by]
     #
     # What it does **not** do, corrected after review: `requires_new` is a SAVEPOINT, not
     # an independent transaction. If the host has already opened a transaction *around*

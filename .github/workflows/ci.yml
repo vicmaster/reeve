@@ -116,3 +116,13 @@ jobs:
           ruby-version: "3.2"
           bundler-cache: true
       - run: bundle exec rubocop
+
+  # Comments in lib link to the research decisions that constrain the code. This
+  # fails when a link's file or heading is gone. The checker is LLP's, unmodified
+  # (github.com/ccheever/llp, v0.5.2).
+  spec-links:
+    name: spec links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 vendor/llp/ref-check
