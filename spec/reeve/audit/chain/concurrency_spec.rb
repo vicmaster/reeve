@@ -88,6 +88,8 @@ RSpec.describe "concurrent writers on one chain" do
   context "on MySQL" do
     before { skip("InnoDB insert locks: MySQL only") unless SpecDatabase.adapter == "mysql2" }
 
+    # InnoDB refreshes innodb_trx only when nobody has read it for 0.1 s, so polling faster
+    # than that reads the first answer forever.
     def wait_for_blocked(count)
       deadline = Time.now + 10
       until ActiveRecord::Base.connection.select_value(
@@ -95,27 +97,30 @@ RSpec.describe "concurrent writers on one chain" do
       ).to_i == count
         raise "#{count} writers never blocked" if Time.now > deadline
 
-        sleep 0.05
+        sleep 0.25
       end
     end
 
     it "starts the chain when the writer that was starting it rolls back" do
       threads = []
-      ActiveRecord::Base.transaction do
-        Reeve::Audit::Chain::Head
-          .new(connection: ActiveRecord::Base.connection, entry_class: Reeve::Audit::Entry)
-          .start!(Reeve::Audit::Chain::Keyring.from(Reeve.config))
-        threads = Array.new(3) do
-          Thread.new do
-            ActiveRecord::Base.connection_pool.with_connection do
-              Reeve::Audit::Recorder.record(attributes)
+      begin
+        ActiveRecord::Base.transaction do
+          Reeve::Audit::Chain::Head
+            .new(connection: ActiveRecord::Base.connection, entry_class: Reeve::Audit::Entry)
+            .start!(Reeve::Audit::Chain::Keyring.from(Reeve.config))
+          threads = Array.new(3) do
+            Thread.new do
+              ActiveRecord::Base.connection_pool.with_connection do
+                Reeve::Audit::Recorder.record(attributes)
+              end
             end
           end
+          wait_for_blocked(3)
+          raise ActiveRecord::Rollback
         end
-        wait_for_blocked(3)
-        raise ActiveRecord::Rollback
+      ensure
+        join_all(threads)
       end
-      join_all(threads)
 
       expect_one_clean_chain(3)
     end
