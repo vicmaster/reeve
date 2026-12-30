@@ -57,7 +57,7 @@ gem "mcp", ENV.fetch("MCP_VERSION", ">= 1.0")
 # specs skip there. The default is the newest minor reeve/action_mcp supports: it refuses
 # later ones, so an open range fails the build when ActionMCP releases. Raise both together.
 # ACTIONMCP_VERSION pins it to the floor of the range.
-gem "actionmcp", ENV.fetch("ACTIONMCP_VERSION", "~> 0.203.0") if RUBY_VERSION >= "3.2"
+gem "actionmcp", ENV.fetch("ACTIONMCP_VERSION", "~> 0.205.0") if RUBY_VERSION >= "3.2"
 
 # The other two engines the gem claims to support (spec/support/optional/database.rb).
 # Installed only when asked for, because building either driver needs native client

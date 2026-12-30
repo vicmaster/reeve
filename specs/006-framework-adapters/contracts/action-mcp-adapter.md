@@ -4,7 +4,7 @@
 require "reeve/action_mcp"
 ```
 
-Supported: `actionmcp >= 0.200.0, < 0.204` (Rails 8.1, Ruby 3.2+). Outside the range:
+Supported: `actionmcp >= 0.200.0, < 0.206` (Rails 8.1, Ruby 3.2+). Outside the range:
 `Reeve::ConfigurationError` naming it. The ceiling moves with each verified ActionMCP release.
 
 ## Tools

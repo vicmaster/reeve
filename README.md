@@ -761,9 +761,10 @@ never recorded; the row records only the client's name and version.
 compliance suite does not ask whether it is guarded. Requiring `reeve/action_mcp` under
 `:deny` refuses every unguarded ActionMCP tool, as on the SDK.
 
-Supported: `actionmcp` 0.200 to 0.203 (verified on 0.200.0 and 0.203.0), which needs Rails
-8.1 and Ruby 3.2+. The adapter reaches into ActionMCP's internals, so it refuses to load on a
-version it was not verified against; each new ActionMCP minor needs a Reeve release.
+Supported: `actionmcp` 0.200 to 0.205 (verified on 0.200.0, 0.203.0, 0.204.0, 0.204.1 and
+0.205.0), which needs Rails 8.1 and Ruby 3.2+. The adapter reaches into ActionMCP's
+internals, so it refuses to load on a version it was not verified against; each new ActionMCP
+minor needs a Reeve release.
 
 ## Without Rails, or without fast-mcp
 
@@ -966,7 +967,7 @@ touched*. Keep your existing auth.
 
 Ruby 3.0+, Rails 7.0+. No runtime dependencies. The fast-mcp adapter needs Ruby 3.1+,
 because fast-mcp does. The official SDK adapter needs `mcp` 1.x and runs on Ruby 3.0+. The
-ActionMCP adapter needs `actionmcp` 0.200 to 0.203, Rails 8.1 and Ruby 3.2+.
+ActionMCP adapter needs `actionmcp` 0.200 to 0.205, Rails 8.1 and Ruby 3.2+.
 
 ## Who built this
 
