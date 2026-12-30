@@ -83,6 +83,44 @@ RSpec.describe "concurrent writers on one chain" do
     end
   end
 
+  # Writers queued behind an INSERT of the same unique name that is rolled back are all
+  # granted the gap it leaves, and InnoDB kills all but one as deadlocked (research R3).
+  context "on MySQL" do
+    before { skip("InnoDB insert locks: MySQL only") unless SpecDatabase.adapter == "mysql2" }
+
+    def wait_for_blocked(count)
+      deadline = Time.now + 10
+      until ActiveRecord::Base.connection.select_value(
+        "SELECT COUNT(*) FROM information_schema.innodb_trx WHERE trx_state = 'LOCK WAIT'"
+      ).to_i == count
+        raise "#{count} writers never blocked" if Time.now > deadline
+
+        sleep 0.05
+      end
+    end
+
+    it "starts the chain when the writer that was starting it rolls back" do
+      threads = []
+      ActiveRecord::Base.transaction do
+        Reeve::Audit::Chain::Head
+          .new(connection: ActiveRecord::Base.connection, entry_class: Reeve::Audit::Entry)
+          .start!(Reeve::Audit::Chain::Keyring.from(Reeve.config))
+        threads = Array.new(3) do
+          Thread.new do
+            ActiveRecord::Base.connection_pool.with_connection do
+              Reeve::Audit::Recorder.record(attributes)
+            end
+          end
+        end
+        wait_for_blocked(3)
+        raise ActiveRecord::Rollback
+      end
+      join_all(threads)
+
+      expect_one_clean_chain(3)
+    end
+  end
+
   # Before Rails 7.1, sqlite3 1.x waits for the write lock inside C while holding Ruby's
   # GVL, so the thread that holds the lock cannot run to release it and the waiter fails
   # after the full busy timeout — two threads and plain SQL, no reeve involved (research

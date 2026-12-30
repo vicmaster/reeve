@@ -21,6 +21,9 @@ module Reeve
       class Head
         LOCKING_READ_ADAPTERS = /mysql|trilogy/i
 
+        # How many times #start! tries before a deadlock is the caller's problem.
+        START_ATTEMPTS = 3
+
         # A read made under the head's lock must see the latest committed rows. PostgreSQL
         # and SQLite read them anyway; InnoDB at REPEATABLE READ serves a plain SELECT from
         # the snapshot of the caller's transaction, which a writer that committed while this
@@ -44,23 +47,21 @@ module Reeve
         # INSERTs of one unique name serialize: one wins and the other gets a duplicate key,
         # which means the chain has started and is all it needs to know.
         #
+        # Three can still deadlock on MySQL, when the first rolls back and hands the others
+        # one gap. The loser had written nothing, so it looks again. Not inside a transaction
+        # the host opened: the deadlock rolled that back too, and only the host can redo it.
+        #
         # So a started chain can exist with nothing in it yet (head 0) — if the first chained
         # write then fails, say. The verifier reports that as no chain, not as a pass.
         def start!(signer)
-          return if started?
-
-          genesis = genesis_for(signer)
-          digest = Canonical.genesis_digest(signer.signing_secret, genesis)
-          values = genesis.merge(name: ChainRecord::LEDGER, genesis_digest: digest,
-                                 head_sequence: 0, head_digest: digest)
-          quoted = values.values.map { |value| connection.quote(value) }
-
-          entry_class.transaction(requires_new: true) do
-            connection.insert("INSERT INTO #{TABLE} (#{values.keys.join(', ')}) " \
-                              "VALUES (#{quoted.join(', ')})")
-          end
+          attempts ||= 0
+          insert_genesis!(signer) unless started?
         rescue ActiveRecord::RecordNotUnique
           nil
+        rescue ActiveRecord::Deadlocked
+          raise if connection.transaction_open? || (attempts += 1) >= START_ATTEMPTS
+
+          retry
         end
 
         # Locks the head and returns the next sequence and the digest it links to. The chain
@@ -125,6 +126,19 @@ module Reeve
         private
 
         attr_reader :entry_class
+
+        def insert_genesis!(signer)
+          genesis = genesis_for(signer)
+          digest = Canonical.genesis_digest(signer.signing_secret, genesis)
+          values = genesis.merge(name: ChainRecord::LEDGER, genesis_digest: digest,
+                                 head_sequence: 0, head_digest: digest)
+          quoted = values.values.map { |value| connection.quote(value) }
+
+          entry_class.transaction(requires_new: true) do
+            connection.insert("INSERT INTO #{TABLE} (#{values.keys.join(', ')}) " \
+                              "VALUES (#{quoted.join(', ')})")
+          end
+        end
 
         def increment
           connection.update("UPDATE #{TABLE} SET head_sequence = head_sequence + 1 WHERE #{named}")

@@ -215,6 +215,44 @@ RSpec.describe "Reeve::Audit::Chain#append!" do
     end
   end
 
+  # MySQL kills one of several writers starting the chain at once (research R3). The real
+  # race is in concurrency_spec; here the first INSERT is the genesis, and it deadlocks.
+  describe "a deadlock while starting the chain" do
+    def deadlock!(times)
+      connection = ActiveRecord::Base.connection
+      failures = 0
+      allow(connection).to receive(:insert).and_wrap_original do |insert, *args, **options|
+        raise ActiveRecord::Deadlocked, "deadlock" if (failures += 1) <= times
+
+        insert.call(*args, **options)
+      end
+    end
+
+    it "starts it again, and the write lands" do
+      deadlock!(1)
+
+      chain.append!(row)
+
+      expect(entries.map(&:chain_sequence)).to eq([1])
+      expect(Reeve::Audit::Chain.verify.status).to eq(:intact)
+    end
+
+    it "gives up after three tries" do
+      deadlock!(3)
+
+      expect { chain.append!(row) }.to raise_error(ActiveRecord::Deadlocked)
+      expect(record).to be_nil
+    end
+
+    it "is the host's to redo inside a transaction the host opened" do
+      deadlock!(1)
+
+      expect { ActiveRecord::Base.transaction { chain.append!(row) } }
+        .to raise_error(ActiveRecord::Deadlocked)
+      expect(record).to be_nil
+    end
+  end
+
   describe "with no key configured" do
     before { Reeve.config.ledger_key = nil }
 

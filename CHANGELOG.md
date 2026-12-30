@@ -16,6 +16,9 @@ Versioning](https://semver.org), with one rule specific to what it does — see
 - The README said ActionMCP background tasks have no user and are refused `no_principal`.
   From ActionMCP 0.203 the job carries the signed-in user, so those calls are authorized and
   recorded as that user. Reeve's behavior is unchanged.
+- On MySQL, several writers starting a new ledger at the same moment could deadlock, and one
+  call failed. That writer now tries again. Inside a transaction your application opened, the
+  error still reaches you, because MySQL has rolled your transaction back too.
 
 ## [0.10.0] - 2026-11-11
 
