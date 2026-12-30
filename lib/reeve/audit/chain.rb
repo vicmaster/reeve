@@ -95,12 +95,12 @@ module Reeve
         raise LedgerKeyError unless signer.signing?
 
         normalized = normalizer.call(row)
-        with_connection do |connection|
+        with_connection do
           insert_once(normalized) do
-            head = Head.new(connection: connection, entry_class: entry_class)
-            head.start!(signer)
-            schema.explaining do
-              entry_class.transaction(requires_new: true) { link!(head, normalized, signer) }
+            with_started_head(signer) do |head|
+              schema.explaining do
+                entry_class.transaction(requires_new: true) { link!(head, normalized, signer) }
+              end
             end
           end
         end
@@ -127,12 +127,10 @@ module Reeve
         return Rotation.refused(:no_key) unless signer.signing?
 
         require_columns!
-        with_connection do |connection|
-          head = Head.new(connection: connection, entry_class: entry_class)
-          head.start!(signer)
+        with_started_head(signer) do |head|
           schema.explaining do
             entry_class.transaction(requires_new: true) do
-              Rotation.decide(Epochs.new(connection: connection), signer,
+              Rotation.decide(Epochs.new(connection: head.connection), signer,
                               head_sequence: head.lock!, accept_unverifiable: accept_unverifiable)
             end
           end
@@ -212,6 +210,11 @@ module Reeve
       # through one Chain drove a single PostgreSQL connection at once.
       def with_connection(&block)
         entry_class.connection_pool.with_connection(&block)
+      end
+
+      def with_started_head(signer)
+        Start.new(entry_class: entry_class).call(signer)
+        with_connection { |conn| yield Head.new(connection: conn, entry_class: entry_class) }
       end
     end
   end
