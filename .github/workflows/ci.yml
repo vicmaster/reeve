@@ -50,7 +50,9 @@ jobs:
   # savepoint behaves inside a transaction the caller opened.
   database:
     name: "specs (${{ matrix.db }})"
-    runs-on: ubuntu-latest
+    # Pinned: the dump-and-restore spec uses the runner's own pg_dump, which must match the
+    # server below. A newer one writes settings PostgreSQL 16 rejects. Raise both together.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
