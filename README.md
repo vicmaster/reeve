@@ -751,11 +751,14 @@ call that `request_input!` interrupts is recorded `tool_error` and releases noth
 ActionMCP's schema refuses, stops the call before the tool runs, so there is nothing to
 guard or record. The client gets ActionMCP's usual error for each.
 
-**Background tasks have no user.** A task-augmented call runs in ActionMCP's
-`ToolExecutionJob`, which does not set `ActionMCP::Current.user`. With the resolver above it
-is refused `no_principal` and recorded. If your sessions carry the user, resolve it from
-`context.request[:session]`. The session is request data: it reaches the resolver and is
-never recorded; the row records only the client's name and version.
+**Background tasks keep the user from ActionMCP 0.203.** A task-augmented call runs in
+ActionMCP's `ToolExecutionJob`, which carries `ActionMCP::Current.user` when ActiveJob can
+serialize it, as it can an ActiveRecord model. With the resolver above, the call is then
+authorized and recorded like any other. Without a user it is refused `no_principal` and
+recorded; if your sessions carry the user, resolve it from `context.request[:session]`. The
+session is request data: it reaches the resolver and is never recorded; the row records only
+the client's name and version. Before 0.203 that job fails inside ActionMCP: the tool never
+runs, and no row is written.
 
 `ApplicationMCPTool` and any other class that calls `abstract!` is a base, not a tool: the
 compliance suite does not ask whether it is guarded. Requiring `reeve/action_mcp` under

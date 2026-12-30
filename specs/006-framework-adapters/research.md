@@ -156,6 +156,14 @@ reordered or skipped. Rejected.
 `no_principal` and recorded (FR-033). A host that stores identity on the session can resolve
 it from `context.request[:session]`; README shows the shape, not a recommendation.
 
+**Corrected 2026-12-30.** The finding does not hold from 0.203.0: `ToolExecutionJob` captures
+`Current.user` when it is enqueued and restores it when it runs, if ActiveJob can serialize it.
+Checked by running the job on 0.203.0, 0.204.0, 0.204.1 and 0.205.0 with its database steps
+stubbed: the row names the user; a user ActiveJob cannot serialize is denied `no_principal`.
+On 0.200.0 the job raises `ArgumentError` before it reaches the tool (it passes `step` an
+argument Rails 8.1's does not take), so nothing runs and no row is written. 0.200.1 to 0.202.0
+have the same call and were not run. The decision stands.
+
 ## R10 — `request_input!` and halted callbacks
 
 **Finding.** `request_input!` does `throw :halt_execution`, and nothing in 0.202.0 catches it,

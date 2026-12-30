@@ -56,9 +56,10 @@ and every tool defined before it:
    way closes that, by the tool author's discipline, not by construction.
 3. **Tools Reeve never sees are not protected.** Every tool class of a supported library is
    seen, block-registered SDK tools included; a tool served some other way is not.
-4. **ActionMCP background-task calls have no principal by default.** They run outside the
-   request that identified the user; they are denied `no_principal` unless the host's
-   resolver can identify the user another way.
+4. **ActionMCP background-task calls may have no principal.** They run outside the request
+   that identified the user. ActionMCP carries the user to them from 0.203, when ActiveJob can
+   serialize it (corrected 2026-12-30, research R9). Otherwise they are denied `no_principal`
+   unless the host's resolver can identify the user another way.
 
 ## User Scenarios & Testing *(mandatory)*
 

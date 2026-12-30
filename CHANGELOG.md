@@ -11,6 +11,12 @@ Versioning](https://semver.org), with one rule specific to what it does — see
 - The ActionMCP adapter supports `actionmcp` 0.200 to 0.205, up from 0.203. ActionMCP 0.300
   is still refused: it changes how `request_input!` pauses a tool.
 
+### Fixed
+
+- The README said ActionMCP background tasks have no user and are refused `no_principal`.
+  From ActionMCP 0.203 the job carries the signed-in user, so those calls are authorized and
+  recorded as that user. Reeve's behavior is unchanged.
+
 ## [0.10.0] - 2026-11-11
 
 Reeve now rides the official MCP SDK (`require "reeve/mcp"`) and ActionMCP
