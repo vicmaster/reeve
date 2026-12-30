@@ -4,7 +4,14 @@ All notable changes are recorded here. This project follows [Semantic
 Versioning](https://semver.org), with one rule specific to what it does — see
 [Versioning policy](#versioning-policy).
 
-## [Unreleased]
+## [0.11.0] - 2026-12-30
+
+Reeve supports ActionMCP up to 0.205, and tries again when MySQL deadlocks while a new ledger
+starts. No audit-entry contract change: it stays `4`.
+
+### Upgrading from 0.10.0
+
+`bundle update reeve`. There is no migration and nothing to configure.
 
 ### Changed
 
