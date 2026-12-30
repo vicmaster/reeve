@@ -100,6 +100,23 @@ RSpec.describe "concurrent writers on one chain" do
       expect_one_clean_chain(400)
     end
 
+    # Rails 8 opens a SQLite transaction with BEGIN IMMEDIATE, which takes the write lock
+    # before reeve's first statement and hides a chain that reads its head first. Rails 7
+    # opens it deferred, and there a read cannot be upgraded to a write while another writer
+    # waits (research R3). This runs the writers deferred on every Rails.
+    it "takes the write lock with its first statement when the transaction is deferred" do
+      skip("Rails < 7.1: covered by the fail-closed example below") if OLD_SQLITE_BUSY_WAIT
+
+      adapter = ActiveRecord::Base.connection_pool.with_connection(&:class)
+      if adapter.method_defined?(:begin_deferred_transaction)
+        allow_any_instance_of(adapter).to receive(:begin_db_transaction, &:begin_deferred_transaction)
+      end
+
+      hammer(Reeve::Audit::Recorder, writers: 4, each: 100)
+
+      expect_one_clean_chain(400)
+    end
+
     # What reeve can promise on that stack: a write that loses the wait fails loudly, and
     # the writes that land still form one gap-free chain. Nothing half-written, nothing
     # silently dropped.
