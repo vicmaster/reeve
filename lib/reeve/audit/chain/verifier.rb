@@ -3,8 +3,8 @@
 module Reeve
   module Audit
     class Chain
-      # Checks the chain and reports every place it no longer holds (specs/002 FR-012–FR-015,
-      # research R6).
+      # Checks the chain and reports every place it no longer holds (specs/002 FR-012–FR-015).
+      # @ref specs/002-tamper-evident-ledger/research.md#r6-verification-algorithm [constrained-by]
       #
       # The chain record is read first; its head is where the walk (Walk) stops. After the
       # walk the record is checked against what was found — the genesis against its digest,
@@ -152,8 +152,9 @@ module Reeve
         end
 
         # Contract-3 rows with no digest, beyond the number that already existed when the
-        # chain began (research R5). Which ones are new is known only by clock, and the
+        # chain began. Which ones are new is known only by clock, and the
         # detail says so.
+        # @ref specs/002-tamper-evident-ledger/research.md#r5-pre-chain-rows-and-rolling-deploys-spec-amended [constrained-by]
         def check_unchained(record)
           return if count_unchained <= (record ? record.pre_chain_unchained_count : 0)
 

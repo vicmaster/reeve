@@ -13,7 +13,8 @@ module Reeve
     # use it; a host with its own recorder uses it too (FR-007), or its rows are reported as
     # unchained.
     #
-    # == How a write is serialized (research R3)
+    # == How a write is serialized
+    # @ref specs/002-tamper-evident-ledger/research.md#r3-serializing-writers-the-chain-record-and-update-first-then-read [constrained-by]
     #
     #   UPDATE the chain record's head_sequence by one   -- the lock, taken first
     #   SELECT the new head_sequence and the old head_digest
@@ -81,7 +82,8 @@ module Reeve
       end
 
       # Writes `row` as the next link and returns the entry. The row carries every column
-      # but the three chain ones; it is normalized here (research R2).
+      # but the three chain ones; it is normalized here.
+      # @ref specs/002-tamper-evident-ledger/research.md#r2-canonical-form--the-part-most-likely-to-go-wrong [constrained-by]
       #
       # Raises LedgerKeyError with no signing key, and whatever the database raises if the
       # write fails. A replayed invocation_id returns the existing entry and consumes

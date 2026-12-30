@@ -8,7 +8,8 @@ module Reeve
     # Names always survive: an entry that cannot say *which* argument was passed answers
     # nothing after an incident. Values of declared names are replaced, recursively,
     # wherever they appear. Matching is on the name, never on the value — pattern-sniffing
-    # a compliance artifact both misses and over-matches (R6).
+    # a compliance artifact both misses and over-matches.
+    # @ref specs/001-guardrails-core/research.md#r6-argument-redaction [constrained-by]
     #
     # The input is never mutated and never stored: the redacted hash is a new structure,
     # so no unredacted copy exists downstream of this object.

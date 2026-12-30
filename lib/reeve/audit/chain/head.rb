@@ -3,7 +3,8 @@
 module Reeve
   module Audit
     class Chain
-      # The chain record's head, advanced under its lock (research R3).
+      # The chain record's head, advanced under its lock.
+      # @ref specs/002-tamper-evident-ledger/research.md#r3-serializing-writers-the-chain-record-and-update-first-then-read [constrained-by]
       #
       # One instance per append, bound to the connection that append runs on; every
       # statement here goes through that connection, so the lock, the row and the head move
@@ -88,7 +89,8 @@ module Reeve
 
         # A Checkpoint of the head and the latest epoch, read under #lock!, which a write holds
         # while it moves the head and opens its epoch, so the two are one committed state
-        # (specs/004 FR-005, research R2). Nil when the chain has not started or holds nothing.
+        # (specs/004 FR-005). Nil when the chain has not started or holds nothing.
+        # @ref specs/004-ledger-anchoring/research.md#r2--reading-one-consistent-state [constrained-by]
         def checkpoint(signer)
           return nil unless started?
 

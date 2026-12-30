@@ -16,7 +16,8 @@ module Reeve
     AUDIT_WRITE_FAILED      = "audit_write_failed"
     # An allowed invocation whose tool body raised. No records reached the agent, so the
     # ledger records it as a deny — the trace of a call that blew up is the one most
-    # worth having (R5).
+    # worth having.
+    # @ref specs/001-guardrails-core/research.md#r5-ledger-storage-and-immutability [constrained-by]
     TOOL_ERROR              = "tool_error"
     # A name dispatched through an Inventory that neither routes it through reeve nor
     # exempts it. Not `no_guard_declared`: there may be no class to declare one on, and

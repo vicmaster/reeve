@@ -7,8 +7,10 @@ require "openssl"
 module Reeve
   module Audit
     class Chain
-      # The exact text a digest is computed over (specs/002 FR-002, FR-003; research R1, R2
-      # step 2; data-model "Canonical entry").
+      # The exact text a digest is computed over (specs/002 FR-002, FR-003;
+      # data-model "Canonical entry").
+      # @ref specs/002-tamper-evident-ledger/research.md#r1-digest-primitive [constrained-by]
+      # @ref specs/002-tamper-evident-ledger/research.md#r2-canonical-form--the-part-most-likely-to-go-wrong [constrained-by] — step 2
       #
       # Computed once when a row is written and again, from what the database returns,
       # when it is verified — so everything here exists to make those two readings produce

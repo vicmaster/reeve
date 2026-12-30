@@ -111,7 +111,8 @@ module Reeve
       # The scoped relation for the invoking principal. This is how a guarded tool returns
       # anything that is not a record: a count, a sum, a rendered summary. Computing from
       # `scoped(...)` means the tool never held unscoped data, so the derived value is safe
-      # by construction rather than by promise (R4).
+      # by construction rather than by promise.
+      # @ref specs/001-guardrails-core/research.md#r4-scoping-results-that-are-not-relations [constrained-by]
       def scoped(model_or_relation)
         state = Authorization::Current.state
         raise Error, "scoped(...) may only be called inside a guarded invocation" if state.nil?

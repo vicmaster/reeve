@@ -54,7 +54,8 @@ module Reeve
           Inheritance.wrap(subclass)
         end
 
-        # `ApplicationMCPTool` and its kind call `abstract!`: a base, not a tool (R12).
+        # `ApplicationMCPTool` and its kind call `abstract!`: a base, not a tool.
+        # @ref specs/006-framework-adapters/research.md#r12--abstract-bases [constrained-by]
         def abstract!
           super
           reeve_abstract!

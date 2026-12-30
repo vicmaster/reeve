@@ -4,7 +4,8 @@ module Reeve
   module Audit
     class Chain
       # Puts a row into the form the database will hand back, before it is written
-      # (specs/002 FR-003, research R2 step 1).
+      # (specs/002 FR-003).
+      # @ref specs/002-tamper-evident-ledger/research.md#r2-canonical-form--the-part-most-likely-to-go-wrong [constrained-by] — step 1
       #
       # The digest is computed at write time and recomputed at verification from what the
       # database returns. The two only agree if nothing is left for the database to change,

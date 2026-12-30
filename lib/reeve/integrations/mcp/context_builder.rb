@@ -9,7 +9,9 @@ module Reeve
       # The server context is whatever the host passed to `MCP::Server.new`, often the user
       # object, plus the verified access token. It goes to the resolver as request data,
       # which is never recorded. Only the client's own name and version are recorded, for
-      # attribution (research R6, R7).
+      # attribution.
+      # @ref specs/006-framework-adapters/research.md#r6--request-data-for-the-resolver-core-change [constrained-by]
+      # @ref specs/006-framework-adapters/research.md#r7--attribution-and-metadata [constrained-by]
       module ContextBuilder
         module_function
 

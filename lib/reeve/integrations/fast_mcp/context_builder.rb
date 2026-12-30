@@ -11,7 +11,8 @@ module Reeve
       # `call_with_schema_validation!` on it, so the transport's headers are the only
       # per-request context a tool has. They are passed through to the principal resolver
       # untouched: the header that identifies the human is the host's decision, not ours
-      # (research R2, resolved against fast-mcp 1.6.0).
+      # (resolved against fast-mcp 1.6.0).
+      # @ref specs/001-guardrails-core/research.md#r2-how-the-principal-reaches-the-invocation [constrained-by]
       module ContextBuilder
         # Checked in order. The first that answers names the client for attribution only.
         AGENT_HEADERS = %w[X-MCP-Client X-Client-Name User-Agent].freeze

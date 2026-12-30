@@ -85,11 +85,12 @@ module Reeve
     end
   end
 
-  # Raised when a ledger checkpoint cannot be read (specs/004 research R5): a line that is
+  # Raised when a ledger checkpoint cannot be read (specs/004): a line that is
   # not a checkpoint, or one in a format this version does not know. Not a break — it says
   # nothing about the ledger — but never skipped either: a store whose lines do not read
   # cannot be counted as anchoring anything. `position` is the line's place in its list,
   # from 1, so the operator can find it; the line itself is not repeated.
+  # @ref specs/004-ledger-anchoring/research.md#r5--malformed-checkpoints [constrained-by]
   class CheckpointError < Error
     attr_reader :position
 
