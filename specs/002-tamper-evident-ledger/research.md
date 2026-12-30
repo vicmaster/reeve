@@ -166,7 +166,7 @@ lock. Two concurrent `INSERT`s of one unique key serialize without a deadlock.
 InnoDB grants the writers waiting behind it the gap it leaves, each then needs the others to
 let go, and MySQL kills all but one. CI hit a deadlock at this step on 2026-10-10 and
 2026-12-30, on a ledger the specs had just emptied. The loser has written nothing, so
-`Head#start!` tries again, three times at most. Inside a transaction the host opened it does
+`Chain::Start` tries again, three times at most. Inside a transaction the host opened it does
 not: the deadlock rolled back the host's work as well, so the error reaches the caller under
 `audit_failure_mode`, like any other deadlock there.
 

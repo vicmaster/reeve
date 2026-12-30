@@ -219,9 +219,10 @@ RSpec.describe "Reeve::Audit::Chain#append!" do
   # race is in concurrency_spec; here the first INSERT is the genesis, and it deadlocks.
   describe "a deadlock while starting the chain" do
     def deadlock!(times)
-      connection = ActiveRecord::Base.connection
       failures = 0
-      allow(connection).to receive(:insert).and_wrap_original do |insert, *args, **options|
+      # Any connection: Rails 7.0 discards the one that deadlocked.
+      allow_any_instance_of(ActiveRecord::Base.connection.class)
+        .to receive(:insert).and_wrap_original do |insert, *args, **options|
         raise ActiveRecord::Deadlocked, "deadlock" if (failures += 1) <= times
 
         insert.call(*args, **options)
