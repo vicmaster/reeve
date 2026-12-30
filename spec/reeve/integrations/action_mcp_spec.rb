@@ -145,8 +145,8 @@ RSpec.describe "the ActionMCP adapter", if: action_mcp_available do
       expect(entries.map(&:rule)).to eq(["no_principal"])
     end
 
-    # A background task runs in ToolExecutionJob, which sets the session on the tool but
-    # not ActionMCP::Current.user (FR-033).
+    # A background task runs in ToolExecutionJob, outside the request that set the user.
+    # ActionMCP carries the user there only if ActiveJob can serialize it (FR-033).
     it "denies a background-task call no_principal unless the resolver finds the user" do
       tool = InvoiceListTool.from_wire({})
       tool.with_context({ session: session, request: { params: { name: "invoice_list" } } })

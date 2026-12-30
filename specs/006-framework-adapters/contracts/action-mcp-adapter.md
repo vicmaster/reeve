@@ -35,9 +35,9 @@ end
 config.principal_resolver = ->(_context) { ActionMCP::Current.user }
 ```
 
-The adapter does not set a principal. Background-task calls (`ToolExecutionJob`) have no
-`Current.user`; they are denied `no_principal` unless the resolver identifies the user from
-`context.request[:session]`.
+The adapter does not set a principal. From ActionMCP 0.203, background-task calls
+(`ToolExecutionJob`) carry `Current.user` when ActiveJob can serialize it. Without one they are
+denied `no_principal` unless the resolver identifies the user from `context.request[:session]`.
 
 ## What the client receives
 
