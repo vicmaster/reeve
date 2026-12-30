@@ -274,7 +274,7 @@ RSpec.describe "loading reeve/action_mcp", if: action_mcp_available do
     output = run(<<~RUBY)
       require "action_mcp"
       ActionMCP.send(:remove_const, :VERSION)
-      ActionMCP::VERSION = "0.204.0"
+      ActionMCP::VERSION = "0.206.0"
       begin
         require "reeve/action_mcp"
       rescue Reeve::ConfigurationError => e
@@ -282,8 +282,8 @@ RSpec.describe "loading reeve/action_mcp", if: action_mcp_available do
       end
     RUBY
 
-    expect(output).to include("reeve/action_mcp supports actionmcp", "< 0.204",
-                              "actionmcp 0.204.0 is loaded")
+    expect(output).to include("reeve/action_mcp supports actionmcp", "< 0.206",
+                              "actionmcp 0.206.0 is loaded")
   end
 
   it "names the missing gem and points to Reeve.invoke when actionmcp is absent" do

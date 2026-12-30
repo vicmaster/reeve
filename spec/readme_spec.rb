@@ -89,7 +89,7 @@ RSpec.describe "README examples" do
       expect(README).to include('require "reeve/mcp"', 'require "reeve/action_mcp"')
       expect(File).to exist(File.join(lib, "mcp.rb")).and exist(File.join(lib, "action_mcp.rb"))
       expect(README.scan("`guard_with` plus `scoped`").size).to be >= 2
-      expect(README).to include("one flag per call", "`mcp` 1.x", "`actionmcp` 0.200 to 0.203",
+      expect(README).to include("one flag per call", "`mcp` 1.x", "`actionmcp` 0.200 to 0.205",
                                 "Rails 8.1 and Ruby 3.2+")
     end
 

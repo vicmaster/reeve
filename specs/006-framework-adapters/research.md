@@ -199,7 +199,7 @@ are marked at install.
 | Library | Range | Why |
 |---|---|---|
 | `mcp` | `>= 1.0, < 2.0` | Uses only the public tool interface (class `call`, `server_context:`, `Response#error:`), identical in 1.0.0 and 1.9.0. |
-| `actionmcp` | `>= 0.200.0, < 0.204` | Uses internals (`@response`, protected `perform`, `:perform` callbacks, `ToolResponse` API), identical 0.200.0–0.203.0. |
+| `actionmcp` | `>= 0.200.0, < 0.206` | Uses internals (`@response`, protected `perform`, `:perform` callbacks, `ToolResponse` API), identical 0.200.0–0.205.0. |
 
 Outside the range the require raises `Reeve::ConfigurationError` naming the range (FR-013).
 The ActionMCP ceiling means a Reeve patch release per ActionMCP minor; that is the price of
@@ -209,6 +209,21 @@ ourselves.
 Gemfile: `mcp` on every Ruby; `actionmcp` only on Ruby 3.2+ (Rails 8.1). CI: the existing
 matrix runs the latest of each; one added job on Ruby 3.4 installs the range floors
 (`MCP_VERSION=1.0.0`, `ACTIONMCP_VERSION=0.200.0`).
+
+**Ceiling recheck, 2026-12-30.** 0.204.0, 0.204.1 and 0.205.0 leave the internals above
+unchanged, and the adapter and parity specs pass on each. The ceiling stops below 0.300.0:
+
+- `call` now runs `catch(:halt_execution) { perform }`, so `request_input!` (R10) leaves the
+  envelope as a throw, not an error. The row says `policy_error`, "envelope aborted"; writes
+  made before the pause are committed under that denial; and an error `request_input!` reports
+  is discarded with the buffer, so the client gets an empty success. Seen by running 0.300.0's
+  `tool.rb` with a stubbed dependency.
+- Supporting it means deciding how the ledger records a paused call, which each resume reruns
+  from the start.
+- The existing `request_input!` spec passes on 0.300.0 for the wrong reason: it omits the new
+  required `requested_schema:`, so the call raises `ArgumentError` before any throw.
+- 0.300.0 needs `jsonrpc-rails` >= 0.7.0, which needs Ruby 4.0; 0.301.0 declares Ruby 4.0
+  itself. CI has no Ruby 4.0 job. 0.301.0 was compared in source, not run.
 
 **Settled by the spike (T001), 2026-11-10.**
 

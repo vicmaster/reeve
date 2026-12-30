@@ -14,7 +14,7 @@ end
 # The adapter reaches into ActionMCP's internals, so it loads only on the versions it was
 # verified against (FR-013).
 Reeve::Integrations.require_version!("reeve/action_mcp", "actionmcp", ActionMCP::VERSION,
-                                     ">= 0.200.0", "< 0.204")
+                                     ">= 0.200.0", "< 0.206")
 
 require_relative "integrations/action_mcp/context_builder"
 require_relative "integrations/action_mcp/tool_extension"
